@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TemuKampus</title>
+<meta name="claude:search" content="TemuKampus is a campus lost and found web app. People sign in with an .ac.id email, report lost or found items, browse all items, see a campus building map, and get match notifications. Dark navy look with violet, mint, and coral accents.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F3F2FB;--surface:#fff;--alt:#ECEAF9;--side:#E4E1F6;--ink:#161B36;--muted:#5F6896;--line:#D6D3EE;--field:#F7F6FD;--pri:#6A48F5;--pri2:#5636DB;--sel:#DCD6FA;--mint:#0E9F7A;--coral:#E0583A;--gold:#B7860B;--glow:rgba(106,72,245,.14);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1124;--surface:#161B36;--alt:#1D2446;--side:#0A0C1B;--ink:#F4F6FF;--muted:#8E99C2;--line:#2B3461;--field:#1A2142;--pri:#7B5CFF;--pri2:#9479FF;--sel:#262F5E;--mint:#34E0B4;--coral:#FF8A6B;--gold:#FFD166;--glow:rgba(123,92,255,.28)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1124;--surface:#161B36;--alt:#1D2446;--side:#0A0C1B;--ink:#F4F6FF;--muted:#8E99C2;--line:#2B3461;--field:#1A2142;--pri:#7B5CFF;--pri2:#9479FF;--sel:#262F5E;--mint:#34E0B4;--coral:#FF8A6B;--gold:#FFD166;--glow:rgba(123,92,255,.28)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif;min-height:100vh}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
+.hide{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.art{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,var(--glow),transparent 60%),var(--side);display:flex;flex-direction:column;justify-content:flex-end;padding:56px}
+.art h1{font-size:clamp(2.4rem,5vw,4rem);line-height:1.02;max-width:11ch;position:relative}
+.art p{color:var(--muted);max-width:34ch;margin-top:16px;position:relative}
+.orb{position:absolute;border-radius:50%;filter:blur(2px)}
+.o1{width:260px;height:260px;right:-60px;top:70px;background:radial-gradient(circle at 30% 30%,var(--pri2),var(--pri) 55%,transparent 72%);opacity:.9}
+.o2{width:120px;height:120px;left:60px;top:90px;background:radial-gradient(circle at 30% 30%,var(--mint),transparent 70%);opacity:.8}
+.o3{width:70px;height:70px;left:46%;top:46%;background:radial-gradient(circle at 30% 30%,var(--coral),transparent 70%);opacity:.8}
+.formwrap{display:grid;place-items:center;padding:32px}
+.panel{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 24px 60px -30px var(--glow)}
+.panel h2{font-size:1.6rem}.panel .sub{color:var(--muted);margin:4px 0 22px}
+label.f{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.in{width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 14px;transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--glow)}
+textarea.in{min-height:84px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;transition:background .15s,transform .1s}
+.btn:hover{background:var(--pri2)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--alt);color:var(--ink);border-color:var(--line)}.btn.ghost:hover{background:var(--sel)}
+.btn.block{width:100%;margin-top:22px}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+.err{color:var(--coral);font-size:.85rem;margin-top:10px;min-height:1.2em}
+/* shell */
+#app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{font-size:1.4rem;font-weight:700;padding:4px 12px 22px;display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--pri2),var(--mint));display:block}
+.nav{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:12px 14px;color:var(--muted);font-weight:600;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.nav:hover{background:var(--surface);color:var(--ink)}
+.nav.on{background:var(--sel);color:var(--ink)}
+.nav.on::before{content:"";position:absolute;left:5px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--pri2)}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--coral);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 6px}
+.who{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:14px;font-size:.85rem;color:var(--muted)}
+.who b{color:var(--ink);display:block;overflow:hidden;text-overflow:ellipsis}
+.who button{background:none;border:0;color:var(--pri2);cursor:pointer;padding:6px 0 0;font-weight:600}
+main{padding:44px clamp(20px,4vw,56px);max-width:1080px;width:100%}
+.head h1{font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1.1}.head p{color:var(--muted);margin:6px 0 30px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:22px}
+.stat{position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:3px;background:var(--c)}
+.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font:700 2.4rem/1.1 "Bricolage Grotesque",sans-serif;margin-top:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+h3{font-size:1.1rem;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row small{color:var(--muted);display:block}
+.chip{display:inline-block;border-radius:99px;padding:2px 12px;font-size:.74rem;font-weight:700;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.lost{--c:var(--coral)}.found{--c:var(--mint)}.done{--c:var(--muted)}
+.seg{display:inline-flex;background:var(--alt);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{border:0;background:none;border-radius:10px;padding:9px 22px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--pri);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.span{grid-column:1/-1}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-size:.78rem;color:var(--muted);background:var(--alt);padding:12px 14px}
+th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12px 0}
+td{padding:14px;border-bottom:1px solid var(--line)}tr:hover td{background:var(--alt)}
+.empty{color:var(--muted);text-align:center;padding:34px 10px}
+/* map */
+.maprow{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{border:1px solid var(--line);border-radius:16px;min-height:112px;padding:14px;text-align:left;cursor:pointer;background:radial-gradient(90% 120% at 100% 100%,color-mix(in srgb,var(--pri) calc(var(--h)*60%),transparent),transparent 70%),var(--alt);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--pri2);transform:translateY(-2px)}
+.tile.on{border-color:var(--pri2);box-shadow:0 0 0 3px var(--glow)}
+.tile b{display:block;font-size:.9rem}.tile span{font:700 1.8rem "Bricolage Grotesque",sans-serif}
+/* notifications */
+.n{display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--surface)}
+.n.un{border-color:var(--pri);background:linear-gradient(90deg,var(--glow),transparent 40%),var(--surface)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--pri2);margin-top:7px;flex:none}.n:not(.un) .dot{background:var(--line)}
+.toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--mint);border-radius:14px;padding:12px 18px;box-shadow:0 14px 40px -16px #000;z-index:9}
+@media(max-width:860px){
+#login{grid-template-columns:1fr}.art{min-height:240px;padding:28px}.art h1{font-size:2.2rem}
+#app{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;gap:4px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{width:100%;padding:4px 8px 8px}.nav{width:auto;padding:9px 12px;gap:8px;font-size:.85rem}.nav.on::before{display:none}.who{display:none}
+.cols,.maprow,.grid2{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+
+<section id="login">
+  <div class="art">
+    <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+    <h1>Lost today, found tomorrow.</h1>
+    <p>Campus lost &amp; found that matches lost and found reports automatically.</p>
+  </div>
+  <div class="formwrap">
+    <div class="panel">
+      <h2>Sign in</h2>
+      <p class="sub">Use your campus email to pick a local identity.</p>
+      <label class="f" for="em">Campus email</label>
+      <input class="in" id="em" type="email" placeholder="name@campus.ac.id" autocomplete="email">
+      <div class="err" id="lerr" role="alert"></div>
+      <button class="btn block" id="go">Sign in to TemuKampus</button>
+      <p class="note">This is not email verification. Data is stored locally.</p>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="brand"><i></i>TemuKampus</div>
+    <button class="nav on" data-p="home">Overview</button>
+    <button class="nav" data-p="report">New report</button>
+    <button class="nav" data-p="list">All items</button>
+    <button class="nav" data-p="map">Campus map</button>
+    <button class="nav" data-p="notifications">Notifications <span class="badge hide" id="bdg">0</span></button>
+    <div class="who"><b id="me"></b><button id="out">Sign out</button></div>
+  </aside>
+  <main>
+    <div class="head"><h1 id="ttl"></h1><p id="sub"></p></div>
+
+    <section id="p-home">
+      <div class="stats">
+        <div class="card stat" style="--c:var(--pri2)"><small>Active reports</small><strong id="s1">0</strong></div>
+        <div class="card stat" style="--c:var(--coral)"><small>Lost</small><strong id="s2">0</strong></div>
+        <div class="card stat" style="--c:var(--mint)"><small>Found</small><strong id="s3">0</strong></div>
+        <div class="card stat" style="--c:var(--gold)"><small>Done</small><strong id="s4">0</strong></div>
+      </div>
+      <div class="cols">
+        <div class="card"><h3>Latest reports</h3><div id="recent"></div></div>
+        <div class="card"><h3>Possible matches</h3><div id="mt"></div></div>
+      </div>
+    </section>
+
+    <section id="p-report" class="hide">
+      <div class="card">
+        <div class="seg" id="seg"><button data-k="lost" class="on">I lost something</button><button data-k="found">I found something</button></div>
+        <div class="grid2">
+          <div><label class="f" for="nm">Item name</label><input class="in" id="nm" placeholder="e.g. Black wallet"></div>
+          <div><label class="f" for="ct">Category</label><select class="in" id="ct"></select></div>
+          <div><label class="f" for="bd">Building</label><select class="in" id="bd"></select></div>
+          <div><label class="f" for="ds">Description</label><input class="in" id="ds" placeholder="Color, brand, distinguishing marks"></div>
+        </div>
+        <div id="foundOnly" class="hide">
+          <div class="grid2">
+            <div><label class="f" for="qs">Verification question</label><input class="in" id="qs" placeholder="What is inside the wallet?"></div>
+            <div><label class="f" for="an">Answer</label><input class="in" id="an"></div>
+            <div class="span"><label class="f" for="sp">Safe pickup point</label><input class="in" id="sp" placeholder="Security post, Building A"></div>
+          </div>
+        </div>
+        <div class="err" id="rerr" role="alert"></div>
+        <button class="btn" id="sub1" style="margin-top:10px">Submit report</button>
+      </div>
+    </section>
+
+    <section id="p-list" class="hide">
+      <div class="card"><div class="tw"><table>
+        <thead><tr><th>Item</th><th>Type</th><th>Category</th><th>Building</th><th>Time</th><th></th></tr></thead>
+        <tbody id="tb"></tbody></table></div></div>
+    </section>
+
+    <section id="p-map" class="hide">
+      <div class="maprow">
+        <div class="card"><div class="map" id="map"></div></div>
+        <div class="card"><h3 id="mi">Select a building</h3><div id="mid" style="color:var(--muted)">Tap a building to see its reports.</div></div>
+      </div>
+    </section>
+
+    <section id="p-notifications" class="hide"><div id="nl"></div></section>
+  </main>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+const CATS=["ID Card","Electronics","Wallet/Bag","Keys","Other"],
+BLD=["Campus Library (UPT)","Canteen","Building A","Building B","Laboratory","Other"],
+PG={home:["Overview","Your campus lost & found at a glance"],report:["New report","Tell us what you lost or found"],list:["All items","Browse reports and claim what is yours"],map:["Campus map","See where reports are concentrated"],notifications:["Notifications","Possible matches and updates"]},
+$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],
+esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let db={reports:[],notes:[]},email="",kind="lost",tile=null,page="home";
+// If the page is opened as a file (file:///...), talk to the local Python server instead.
+const BASE=location.protocol==="file:"?"http://localhost:8000":"";
+const api=async(u,body)=>{const r=await fetch(BASE+u,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
+const t=await r.text();let j;try{j=JSON.parse(t)}catch{throw Error(`Server replied (${r.status}): ${t.slice(0,80)}. Open http://localhost:8000 after running python server.py`)}
+if(!r.ok)throw Error(j.error||"Something went wrong");return j};
+const load=async()=>{try{[db.reports,db.notes]=await Promise.all([api("/api/reports"),api("/api/notifications?email="+encodeURIComponent(email))])}catch(e){toast("Server not connected. Run python server.py")}};
+const fill=(s,a)=>$(s).innerHTML=a.map(x=>`<option>${x}</option>`).join("");
+fill("#ct",CATS);fill("#bd",BLD);
+
+function ok(e){return /^[^\s@]+@[^\s@]+\.ac\.id$/.test(e.trim().toLowerCase())}
+function match(a,b){return a.type!=b.type&&a.cat==b.cat&&a.status=="active"&&b.status=="active"&&a.by!=b.by&&Math.abs(new Date(a.time)-new Date(b.time))<=7*864e5}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add("hide"),2600)}
+const chip=t=>`<span class="chip ${t}">${t=="lost"?"Lost":t=="found"?"Found":"Done"}</span>`;
+
+$("#go").onclick=()=>{const v=$("#em").value;if(!ok(v)){$("#lerr").textContent="Use a campus email ending in .ac.id";return}
+email=v.trim().toLowerCase();$("#login").classList.add("hide");$("#app").classList.remove("hide");$("#me").textContent=email;show("home")};
+$("#em").onkeydown=e=>{if(e.key=="Enter")$("#go").click()};
+$("#out").onclick=()=>{email="";$("#app").classList.add("hide");$("#login").classList.remove("hide")};
+$$(".nav").forEach(b=>b.onclick=()=>show(b.dataset.p));
+
+async function show(p){page=p;$$("main section").forEach(s=>s.classList.add("hide"));$("#p-"+p).classList.remove("hide");
+$$(".nav").forEach(b=>b.classList.toggle("on",b.dataset.p==p));$("#ttl").textContent=PG[p][0];$("#sub").textContent=PG[p][1];
+await load();({home,list,map,notifications}[p]||(()=>{}))();badge()}
+
+function home(){const r=db.reports,act=r.filter(x=>x.status=="active");
+$("#s1").textContent=act.length;$("#s2").textContent=act.filter(x=>x.type=="lost").length;$("#s3").textContent=act.filter(x=>x.type=="found").length;$("#s4").textContent=r.filter(x=>x.status!="active").length;
+$("#recent").innerHTML=r.slice(-4).reverse().map(x=>`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.bld)} · ${x.time}</small></div>${chip(x.status=="active"?x.type:"done")}</div>`).join("")||'<p class="empty">No reports yet.</p>';
+const mine=r.filter(x=>x.by==email),ms=[];mine.forEach(a=>r.forEach(b=>{if(match(a,b))ms.push([a,b])}));
+$("#mt").innerHTML=ms.map(([a,b])=>`<div class="row"><div><b>${esc(a.name)} ↔ ${esc(b.name)}</b><small>${esc(b.bld)}</small></div>${chip(b.type)}</div>`).join("")||'<p class="empty">No matches yet. File a report so we can look for one.</p>'}
+
+$$("#seg button").forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$("#seg button").forEach(x=>x.classList.toggle("on",x==b));$("#foundOnly").classList.toggle("hide",kind!="found")});
+$("#sub1").onclick=async()=>{const g=i=>$(i).value.trim();$("#rerr").textContent="";
+try{await api("/api/reports",{type:kind,name:g("#nm"),cat:$("#ct").value,bld:$("#bd").value,desc:g("#ds"),q:g("#qs"),a:g("#an"),sp:g("#sp"),by:email})}
+catch(e){$("#rerr").textContent=e.message;return}
+$$("#p-report input").forEach(i=>i.value="");toast("Report submitted");show("home")};
+
+function list(){$("#tb").innerHTML=db.reports.slice().reverse().map(x=>`<tr><td><b>${esc(x.name)}</b><br><small style="color:var(--muted)">${esc(x.desc||"")}</small></td><td>${chip(x.status=="active"?x.type:"done")}</td><td>${esc(x.cat)}</td><td>${esc(x.bld)}</td><td>${x.time}</td><td>${x.status=="active"&&x.by!=email?`<button class="btn ghost" data-c="${x.id}">Claim</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No reports yet.</td></tr>';
+$$("[data-c]").forEach(b=>b.onclick=async()=>{try{await api(`/api/reports/${b.dataset.c}/claim`,{email});toast("Claim sent to the reporter");show("list")}catch(e){toast(e.message)}})}
+
+function map(){const max=Math.max(1,...BLD.map(b=>db.reports.filter(r=>r.bld==b&&r.status=="active").length));
+$("#map").innerHTML=BLD.map(b=>{const n=db.reports.filter(r=>r.bld==b&&r.status=="active").length;return`<button class="tile ${tile==b?"on":""}" style="--h:${n/max}" data-b="${esc(b)}"><b>${esc(b)}</b><span>${n}</span></button>`}).join("");
+$$(".tile").forEach(t=>t.onclick=()=>{tile=t.dataset.b;map()});
+if(tile){const rs=db.reports.filter(r=>r.bld==tile&&r.status=="active");$("#mi").textContent=tile;
+$("#mid").innerHTML=rs.map(x=>`<div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.cat)}</small></div>${chip(x.type)}</div>`).join("")||"No active reports in this building."}}
+
+function badge(){const n=db.notes.filter(x=>!x.read).length,b=$("#bdg");b.textContent=n;b.classList.toggle("hide",!n)}
+async function notifications(){
+$("#nl").innerHTML=db.notes.map(x=>`<div class="n ${x.read?"":"un"}"><i class="dot"></i><div><b>${esc(x.msg)}</b><br><small style="color:var(--muted)">${x.time}</small></div></div>`).join("")||'<p class="card empty">No notifications yet. Matches will appear here.</p>';
+if(db.notes.some(x=>!x.read)){await api("/api/notifications/read",{email});db.notes.forEach(x=>x.read=1)}}
+setInterval(async()=>{if(!email)return;try{db.notes=await api("/api/notifications?email="+encodeURIComponent(email));badge()}catch(e){}},3000);
+</script>
+</body>
+</html>
